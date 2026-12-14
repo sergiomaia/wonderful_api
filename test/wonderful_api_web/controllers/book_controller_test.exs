@@ -24,4 +24,16 @@ defmodule WonderfulApiWeb.BookControllerTest do
   test "GET /api/books/:id returns 404 when missing", %{conn: conn} do
     assert_error_sent 404, fn -> get(conn, ~p"/api/books/0") end
   end
+
+  test "POST /api/books creates a book", %{conn: conn} do
+    conn = post(conn, ~p"/api/books", book: %{title: "Emma", author: "Jane Austen"})
+
+    assert %{"title" => "Emma", "status" => "to_read"} = json_response(conn, 201)["data"]
+  end
+
+  test "POST /api/books returns errors with invalid data", %{conn: conn} do
+    conn = post(conn, ~p"/api/books", book: %{title: ""})
+
+    assert %{"title" => _, "author" => _} = json_response(conn, 422)["errors"]
+  end
 end

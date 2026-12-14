@@ -45,6 +45,7 @@ defmodule WonderfulApiWeb.Router do
   scope "/api", WonderfulApiWeb do
     pipe_through :api
 
+    resources "/books", BookController, only: [:index, :show, :create]
     resources "/books", BookController, only: [:index, :show]
 
     get "/health", HealthController, :show
