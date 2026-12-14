@@ -36,4 +36,32 @@ defmodule WonderfulApiWeb.BookControllerTest do
 
     assert %{"title" => _, "author" => _} = json_response(conn, 422)["errors"]
   end
+
+  test "PATCH /api/books/:id updates a book", %{conn: conn, book: book} do
+    conn = patch(conn, ~p"/api/books/#{book.id}", book: %{status: "reading"})
+
+    assert %{"status" => "reading"} = json_response(conn, 200)["data"]
+  end
+
+  test "PATCH /api/books/:id rejects invalid status", %{conn: conn, book: book} do
+    conn = patch(conn, ~p"/api/books/#{book.id}", book: %{status: "lost"})
+
+    assert %{"status" => _} = json_response(conn, 422)["errors"]
+  end
+
+  test "DELETE /api/books/:id removes a book", %{conn: conn, book: book} do
+    conn = delete(conn, ~p"/api/books/#{book.id}")
+
+    assert response(conn, 204)
+    assert Library.list_books() == []
+  end
 end
+
+
+curl -i -X POST http://localhost:4000/api/books \
+  -H "Content-Type: application/json" \
+  -d '{"book": {"title": "Startup", "author": "Jimm Oconnel"}}'
+
+  curl -X PATCH http://localhost:4000/api/books/2 \
+  -H "Content-Type: application/json" \
+  -d '{"book": {"status": "reading"}}'

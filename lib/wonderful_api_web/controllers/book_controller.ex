@@ -22,4 +22,20 @@ defmodule WonderfulApiWeb.BookController do
       |> render(:show, book: book)
     end
   end
+
+  def update(conn, %{"id" => id, "book" => book_params}) do
+    book = Library.get_book!(id)
+
+    with {:ok, book} <- Library.update_book(book, book_params) do
+      render(conn, :show, book: book)
+    end
+  end
+
+  def delete(conn, %{"id" => id}) do
+    book = Library.get_book!(id)
+
+    with {:ok, _book} <- Library.delete_book(book) do
+      send_resp(conn, :no_content, "")
+    end
+  end
 end
