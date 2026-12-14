@@ -4,8 +4,8 @@ defmodule WonderfulApiWeb.BookController do
   alias WonderfulApi.Library
   action_fallback WonderfulApiWeb.FallbackController
 
-  def index(conn, _params) do
-    books = Library.list_books()
+  def index(conn, params) do
+    books = Library.list_books(params)
     render(conn, :index, books: books)
   end
 

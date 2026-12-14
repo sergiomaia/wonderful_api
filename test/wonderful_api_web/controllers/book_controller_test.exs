@@ -15,6 +15,18 @@ defmodule WonderfulApiWeb.BookControllerTest do
     assert id == book.id
   end
 
+  test "GET /api/books filters by status", %{conn: conn} do
+    {:ok, _} = Library.create_book(%{title: "Emma", author: "Jane Austen", status: "reading"})
+
+    conn = get(conn, ~p"/api/books?status=reading")
+
+    assert [%{"title" => "Emma"}] = json_response(conn, 200)["data"]
+  end
+
+  test "GET /api/books returns 400 for unknown status", %{conn: conn} do
+    assert_error_sent 400, fn -> get(conn, ~p"/api/books?status=lost") end
+  end
+
   test "GET /api/books/:id shows a book", %{conn: conn, book: book} do
     conn = get(conn, ~p"/api/books/#{book.id}")
 
@@ -56,12 +68,3 @@ defmodule WonderfulApiWeb.BookControllerTest do
     assert Library.list_books() == []
   end
 end
-
-
-curl -i -X POST http://localhost:4000/api/books \
-  -H "Content-Type: application/json" \
-  -d '{"book": {"title": "Startup", "author": "Jimm Oconnel"}}'
-
-  curl -X PATCH http://localhost:4000/api/books/2 \
-  -H "Content-Type: application/json" \
-  -d '{"book": {"status": "reading"}}'

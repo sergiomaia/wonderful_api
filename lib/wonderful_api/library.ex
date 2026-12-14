@@ -4,11 +4,18 @@ defmodule WonderfulApi.Library do
   alias WonderfulApi.Repo
   alias WonderfulApi.Library.Book
 
-  def list_books do
+  def list_books(filters \\ %{}) do
     Book
+    |> filter_by_status(filters)
     |> order_by(asc: :id)
     |> Repo.all()
   end
+
+  defp filter_by_status(query, %{"status" => status}) do
+    where(query, [b], b.status == ^status)
+  end
+
+  defp filter_by_status(query, _filters), do: query
 
   def get_book!(id), do: Repo.get!(Book, id)
 
