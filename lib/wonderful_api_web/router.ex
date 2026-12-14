@@ -41,4 +41,10 @@ defmodule WonderfulApiWeb.Router do
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
+
+  scope "/api", WonderfulApiWeb do
+    pipe_through :api
+
+    get "/health", HealthController, :show
+  end
 end
