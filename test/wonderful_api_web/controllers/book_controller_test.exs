@@ -1,0 +1,27 @@
+defmodule WonderfulApiWeb.BookControllerTest do
+  use WonderfulApiWeb.ConnCase
+
+  alias WonderfulApi.Library
+
+  setup do
+    {:ok, book} = Library.create_book(%{title: "Dune", author: "Frank Herbert"})
+    %{book: book}
+  end
+
+  test "GET /api/books lists books", %{conn: conn, book: book} do
+    conn = get(conn, ~p"/api/books")
+
+    assert [%{"id" => id, "title" => "Dune"}] = json_response(conn, 200)["data"]
+    assert id == book.id
+  end
+
+  test "GET /api/books/:id shows a book", %{conn: conn, book: book} do
+    conn = get(conn, ~p"/api/books/#{book.id}")
+
+    assert %{"title" => "Dune", "status" => "to_read"} = json_response(conn, 200)["data"]
+  end
+
+  test "GET /api/books/:id returns 404 when missing", %{conn: conn} do
+    assert_error_sent 404, fn -> get(conn, ~p"/api/books/0") end
+  end
+end
