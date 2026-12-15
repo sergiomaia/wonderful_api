@@ -37,6 +37,22 @@ defmodule WonderfulApiWeb.BookControllerTest do
     assert_error_sent 404, fn -> get(conn, ~p"/api/books/0") end
   end
 
+  test "GET /api/books paginates results", %{conn: conn} do
+    {:ok, _} = Library.create_book(%{title: "Emma", author: "Jane Austen"})
+
+    conn = get(conn, ~p"/api/books?page=2&per_page=1")
+    response = json_response(conn, 200)
+
+    assert [%{"title" => "Emma"}] = response["data"]
+    assert response["meta"] == %{"page" => 2, "per_page" => 1}
+  end
+
+  test "GET /api/books ignores invalid pagination params", %{conn: conn} do
+    conn = get(conn, ~p"/api/books?page=abc&per_page=-1")
+
+    assert json_response(conn, 200)["meta"] == %{"page" => 1, "per_page" => 20}
+  end
+
   test "POST /api/books creates a book", %{conn: conn} do
     conn = post(conn, ~p"/api/books", book: %{title: "Emma", author: "Jane Austen"})
 

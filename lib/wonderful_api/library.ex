@@ -4,12 +4,32 @@ defmodule WonderfulApi.Library do
   alias WonderfulApi.Repo
   alias WonderfulApi.Library.Book
 
-  def list_books(filters \\ %{}) do
+  def list_books(params \\ %{}) do
+    %{page: page, per_page: per_page} = pagination(params)
+
     Book
-    |> filter_by_status(filters)
+    |> filter_by_status(params)
     |> order_by(asc: :id)
+    |> limit(^per_page)
+    |> offset(^((page - 1) * per_page))
     |> Repo.all()
   end
+
+  def pagination(params) do
+    %{
+      page: positive_integer(params["page"], 1),
+      per_page: min(positive_integer(params["per_page"], 20), 100)
+    }
+  end
+
+  defp positive_integer(value, default) when is_binary(value) do
+    case Integer.parse(value) do
+      {number, ""} when number > 0 -> number
+      _ -> default
+    end
+  end
+
+  defp positive_integer(_value, default), do: default
 
   defp filter_by_status(query, %{"status" => status}) do
     where(query, [b], b.status == ^status)

@@ -1,8 +1,8 @@
 defmodule WonderfulApiWeb.BookJSON do
   alias WonderfulApi.Library.Book
 
-  def index(%{books: books}) do
-    %{data: for(book <- books, do: data(book))}
+  def index(%{books: books, meta: meta}) do
+    %{data: for(book <- books, do: data(book)), meta: meta}
   end
 
   def show(%{book: book}) do

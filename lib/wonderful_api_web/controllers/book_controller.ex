@@ -6,7 +6,7 @@ defmodule WonderfulApiWeb.BookController do
 
   def index(conn, params) do
     books = Library.list_books(params)
-    render(conn, :index, books: books)
+    render(conn, :index, books: books, meta: Library.pagination(params))
   end
 
   def show(conn, %{"id" => id}) do
