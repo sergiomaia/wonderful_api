@@ -21,4 +21,16 @@ defmodule WonderfulApi.LibraryTest do
     assert Library.list_books() == [book]
     assert Library.get_book!(book.id) == book
   end
+
+  test "create_author/1 saves an author" do
+    assert {:ok, author} = Library.create_author(%{name: "Jane Austen"})
+    assert author.name == "Jane Austen"
+  end
+
+  test "create_author/1 does not allow duplicated names" do
+    {:ok, _} = Library.create_author(%{name: "Jane Austen"})
+
+    assert {:error, changeset} = Library.create_author(%{name: "Jane Austen"})
+    assert %{name: ["has already been taken"]} = errors_on(changeset)
+  end
 end

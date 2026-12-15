@@ -52,4 +52,12 @@ defmodule WonderfulApi.Library do
   end
 
   def delete_book(%Book{} = book), do: Repo.delete(book)
+
+  alias WonderfulApi.Library.Author
+
+  def create_author(attrs) do
+    %Author{}
+    |> Author.changeset(attrs)
+    |> Repo.insert()
+  end
 end
