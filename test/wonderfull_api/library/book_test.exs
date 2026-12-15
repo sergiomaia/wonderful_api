@@ -3,16 +3,12 @@ defmodule WonderfulApi.Library.BookTest do
 
   alias WonderfulApi.Library.Book
 
-  test "valid with title and author" do
-    changeset = Book.changeset(%Book{}, %{title: "Dune", author: "Frank Herbert"})
-
-    assert changeset.valid?
+  test "valid with title" do
+    assert Book.changeset(%Book{}, %{title: "Dune"}).valid?
   end
 
-  test "requires title and author" do
-    changeset = Book.changeset(%Book{}, %{})
-
-    assert %{title: ["can't be blank"], author: ["can't be blank"]} = errors_on(changeset)
+  test "requires title" do
+    assert %{title: ["can't be blank"]} = errors_on(Book.changeset(%Book{}, %{}))
   end
 
   test "rejects unknown status" do

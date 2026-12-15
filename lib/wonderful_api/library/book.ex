@@ -4,7 +4,7 @@ defmodule WonderfulApi.Library.Book do
 
   schema "books" do
     field :title, :string
-    field :author, :string
+    belongs_to :author, WonderfulApi.Library.Author, on_replace: :nilify
     field :status, Ecto.Enum, values: [:to_read, :reading, :read], default: :to_read
 
     timestamps(type: :utc_datetime)
@@ -12,7 +12,7 @@ defmodule WonderfulApi.Library.Book do
 
   def changeset(book, attrs) do
     book
-    |> cast(attrs, [:title, :author, :status])
-    |> validate_required([:title, :author, :status])
+    |> cast(attrs, [:title, :status])
+    |> validate_required([:title, :status])
   end
 end

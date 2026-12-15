@@ -33,4 +33,11 @@ defmodule WonderfulApi.LibraryTest do
     assert {:error, changeset} = Library.create_author(%{name: "Jane Austen"})
     assert %{name: ["has already been taken"]} = errors_on(changeset)
   end
+
+  test "books with the same author share the record" do
+    {:ok, first} = Library.create_book(%{title: "Emma", author: "Jane Austen"})
+    {:ok, second} = Library.create_book(%{title: "Persuasion", author: "Jane Austen"})
+
+    assert first.author_id == second.author_id
+  end
 end

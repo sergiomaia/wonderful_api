@@ -2,6 +2,7 @@ defmodule WonderfulApi.Library do
   import Ecto.Query
 
   alias WonderfulApi.Repo
+  alias WonderfulApi.Library.Author
   alias WonderfulApi.Library.Book
 
   def list_books(params \\ %{}) do
@@ -12,6 +13,7 @@ defmodule WonderfulApi.Library do
     |> order_by(asc: :id)
     |> limit(^per_page)
     |> offset(^((page - 1) * per_page))
+    |> preload(:author)
     |> Repo.all()
   end
 
@@ -37,18 +39,31 @@ defmodule WonderfulApi.Library do
 
   defp filter_by_status(query, _filters), do: query
 
-  def get_book!(id), do: Repo.get!(Book, id)
+  def get_book!(id), do: Book |> Repo.get!(id) |> Repo.preload(:author)
 
-  def create_book(attrs) do
-    %Book{}
-    |> Book.changeset(attrs)
-    |> Repo.insert()
-  end
+  def create_book(attrs), do: save_book(%Book{}, attrs)
 
-  def update_book(%Book{} = book, attrs) do
+  def update_book(%Book{} = book, attrs), do: save_book(book, attrs)
+
+  defp save_book(book, attrs) do
     book
     |> Book.changeset(attrs)
-    |> Repo.update()
+    |> put_author(attrs)
+    |> Repo.insert_or_update()
+  end
+
+  defp put_author(changeset, attrs) do
+    case Map.get(attrs, "author", Map.get(attrs, :author)) do
+      name when is_binary(name) and name != "" ->
+        author = Repo.get_by(Author, name: name) || Author.changeset(%Author{}, %{name: name})
+        Ecto.Changeset.put_assoc(changeset, :author, author)
+
+      nil when not is_nil(changeset.data.author_id) ->
+        changeset
+
+      _ ->
+        Ecto.Changeset.add_error(changeset, :author, "can't be blank")
+    end
   end
 
   def delete_book(%Book{} = book), do: Repo.delete(book)

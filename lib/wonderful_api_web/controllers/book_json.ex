@@ -10,6 +10,6 @@ defmodule WonderfulApiWeb.BookJSON do
   end
 
   defp data(%Book{} = book) do
-    %{id: book.id, title: book.title, author: book.author, status: book.status}
+    %{id: book.id, title: book.title, author: book.author.name, status: book.status}
   end
 end
