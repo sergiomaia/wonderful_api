@@ -14,6 +14,10 @@ defmodule WonderfulApiWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :authenticated do
+    plug WonderfulApiWeb.Plugs.RequireApiToken
+  end
+
   scope "/", WonderfulApiWeb do
     pipe_through :browser
 
@@ -45,10 +49,13 @@ defmodule WonderfulApiWeb.Router do
   scope "/api", WonderfulApiWeb do
     pipe_through :api
 
-    # resources "/books", BookController, only: [:index, :show, :create]
-    # resources "/books", BookController, only: [:index, :show]
-    resources "/books", BookController, except: [:new, :edit]
-
     get "/health", HealthController, :show
+    resources "/books", BookController, only: [:index, :show]
+  end
+
+  scope "/api", WonderfulApiWeb do
+    pipe_through [:api, :authenticated]
+
+    resources "/books", BookController, only: [:create, :update, :delete]
   end
 end

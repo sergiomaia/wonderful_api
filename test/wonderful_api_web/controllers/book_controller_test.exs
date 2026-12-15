@@ -3,9 +3,11 @@ defmodule WonderfulApiWeb.BookControllerTest do
 
   alias WonderfulApi.Library
 
-  setup do
+  setup %{conn: conn} do
     {:ok, book} = Library.create_book(%{title: "Dune", author: "Frank Herbert"})
-    %{book: book}
+    conn = put_req_header(conn, "authorization", "Bearer test-token")
+
+    %{conn: conn, book: book}
   end
 
   test "GET /api/books lists books", %{conn: conn, book: book} do
@@ -64,6 +66,15 @@ defmodule WonderfulApiWeb.BookControllerTest do
 
     assert %{"title" => _, "author" => _} = json_response(conn, 422)["errors"]
   end
+
+  test "POST /api/books requires a token", %{conn: conn} do
+    conn =
+      conn
+      |> delete_req_header("authorization")
+      |> post(~p"/api/books", book: %{title: "Emma", author: "Jane Austen"})
+
+    assert json_response(conn, 401)
+  end 
 
   test "PATCH /api/books/:id updates a book", %{conn: conn, book: book} do
     conn = patch(conn, ~p"/api/books/#{book.id}", book: %{status: "reading"})

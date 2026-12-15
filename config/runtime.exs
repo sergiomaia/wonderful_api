@@ -41,6 +41,9 @@ if config_env() == :dev do
 end
 
 if config_env() == :prod do
+  # Set the API token for the production environment
+  config :wonderful_api, :api_token, System.fetch_env!("API_TOKEN")
+
   database_url =
     System.get_env("DATABASE_URL") ||
       raise """
